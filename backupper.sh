@@ -3,6 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 targets_dir="$script_dir/targets"
+env_file="$script_dir/.env"
 
 usage() {
   cat <<USAGE
@@ -55,5 +56,26 @@ if [[ ! -f "$target_script" ]]; then
   usage >&2
   exit 1
 fi
+
+if [[ ! -f "$env_file" ]]; then
+  echo "Error: missing .env file at $env_file" >&2
+  echo "Create one from .env.example and set BACKUPS_LOCATION." >&2
+  exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+. "$env_file"
+set +a
+
+BACKUPS_LOCATION="${BACKUPS_LOCATION:-}"
+BACKUPS_LOCATION="${BACKUPS_LOCATION%$'\r'}"
+
+if [[ -z "$BACKUPS_LOCATION" ]]; then
+  echo "Error: BACKUPS_LOCATION must be set in $env_file" >&2
+  exit 1
+fi
+
+export BACKUPS_LOCATION
 
 bash "$target_script" "${@:2}"

@@ -2,6 +2,16 @@
 
 Small Bash launcher for running named backup targets from the `targets/` folder.
 
+## Configuration
+
+Create a `.env` file from `.env.example` and set `BACKUPS_LOCATION`:
+
+```bash
+BACKUPS_LOCATION=/mnt/c/Users/makev/Backups/hetzner
+```
+
+`backupper.sh` loads `.env` before running a target and exports `BACKUPS_LOCATION`, so every target script can use it as the base backup folder.
+
 ## Usage
 
 From this folder:
@@ -42,7 +52,10 @@ Example target:
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Running backup for myserver"
+backup_dir="$BACKUPS_LOCATION/myserver"
+mkdir -p "$backup_dir"
+
+echo "Running backup for myserver into $backup_dir"
 ```
 
 Then run it with:
