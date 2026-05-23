@@ -7,10 +7,12 @@ Small Bash launcher for running named backup targets from the `targets/` folder.
 Create a `.env` file from `.env.example` and set `BACKUPS_LOCATION`:
 
 ```bash
-BACKUPS_LOCATION=/mnt/c/Users/makev/Backups/hetzner
+BACKUPS_LOCATION=backups
+AJVN_SERVER_CONNECTION=root@your.server.ip
+AJVN_SSH_KEY_PATH=keys/ajvn-hetzner
 ```
 
-`backupper.sh` loads `.env` before running a target and exports `BACKUPS_LOCATION`, so every target script can use it as the base backup folder.
+`backupper.sh` loads `.env` before running a target and exports these values. Targets run from the project folder, so `BACKUPS_LOCATION=backups` becomes a `backups/` directory in the root of this project.
 
 ## Usage
 
@@ -55,6 +57,7 @@ set -euo pipefail
 backup_dir="$BACKUPS_LOCATION/myserver"
 mkdir -p "$backup_dir"
 
+ssh -i "$AJVN_SSH_KEY_PATH" "$AJVN_SERVER_CONNECTION" "echo connected"
 echo "Running backup for myserver into $backup_dir"
 ```
 

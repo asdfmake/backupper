@@ -5,6 +5,11 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 targets_dir="$script_dir/targets"
 env_file="$script_dir/.env"
 
+trim_trailing_cr() {
+  local value="${1:-}"
+  printf '%s' "${value%$'\r'}"
+}
+
 usage() {
   cat <<USAGE
 Usage:
@@ -69,13 +74,18 @@ set -a
 set +a
 
 BACKUPS_LOCATION="${BACKUPS_LOCATION:-}"
-BACKUPS_LOCATION="${BACKUPS_LOCATION%$'\r'}"
+BACKUPS_LOCATION="$(trim_trailing_cr "$BACKUPS_LOCATION")"
+AJVN_SERVER_CONNECTION="$(trim_trailing_cr "${AJVN_SERVER_CONNECTION:-}")"
+AJVN_SSH_KEY_PATH="$(trim_trailing_cr "${AJVN_SSH_KEY_PATH:-}")"
 
 if [[ -z "$BACKUPS_LOCATION" ]]; then
   echo "Error: BACKUPS_LOCATION must be set in $env_file" >&2
   exit 1
 fi
 
-export BACKUPS_LOCATION
+cd "$script_dir"
+mkdir -p "$BACKUPS_LOCATION"
+
+export BACKUPS_LOCATION AJVN_SERVER_CONNECTION AJVN_SSH_KEY_PATH
 
 bash "$target_script" "${@:2}"
