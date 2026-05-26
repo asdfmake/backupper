@@ -86,6 +86,4 @@ fi
 cd "$script_dir"
 mkdir -p "$BACKUPS_LOCATION"
 
-export BACKUPS_LOCATION AJVN_SERVER_CONNECTION AJVN_SSH_KEY_PATH
-
 bash "$target_script" "${@:2}"
