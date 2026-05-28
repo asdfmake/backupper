@@ -13,10 +13,12 @@ CONTAINER_NAME="VicaPostgres"
 DB_USER="user"
 DB_NAME="database"
 
-BACKUP_NAME="mkczweb_db_${TIMESTAMP}.sql"
+BACKUP_NAME="mkczweb_db.sql"
+IMAGES_BACKUP_NAME="mkczweb_images.tar.gz"
 REMOTE_BACKUP="/tmp/${BACKUP_NAME}.gz"
 LOCAL_GZ="${LOCAL_BACKUP_DIR}/${BACKUP_NAME}.gz"
 LOCAL_SQL="${LOCAL_BACKUP_DIR}/${BACKUP_NAME}"
+LOCAL_IMAGES_DIR="${LOCAL_BACKUP_DIR}/images"
 
 echo "Backing up mkczweb database on remote server: $REMOTE"
 
@@ -32,6 +34,33 @@ ssh -i "$SSH_KEY" "$REMOTE" "
   ls -lh $REMOTE_BACKUP
 "
 
+echo "Zipping images on remote server..."
+
+ssh -i "$SSH_KEY" "$REMOTE" "
+  set -euo pipefail
+
+  cd "$APP_DIR/public/uploads"
+  tar -czf /tmp/${IMAGES_BACKUP_NAME} ./
+
+  ls -lh /tmp/${IMAGES_BACKUP_NAME}
+"
+
+echo "Copying images backup from remote server to local machine..."
+
+mkdir -p "$LOCAL_IMAGES_DIR"
+
+scp -i "$SSH_KEY" "$REMOTE:/tmp/${IMAGES_BACKUP_NAME}" "$LOCAL_IMAGES_DIR/"
+
+echo "Extracting images backup locally..."
+
+tar -xzf "$LOCAL_IMAGES_DIR/${IMAGES_BACKUP_NAME}" -C "$LOCAL_IMAGES_DIR"
+
+echo "Removing the zipped images backup from remote..."
+
+ssh -i "$SSH_KEY" "$REMOTE" "
+  rm -f /tmp/${IMAGES_BACKUP_NAME}
+"
+
 echo "Copying backup from remote server to local machine..."
 
 scp -i "$SSH_KEY" "$REMOTE:$REMOTE_BACKUP" "$LOCAL_GZ"
@@ -41,7 +70,7 @@ echo "$LOCAL_GZ"
 
 echo "Unzipping backup locally..."
 
-gunzip -k "$LOCAL_GZ"
+gunzip "$LOCAL_GZ"
 
 echo "Unzipped SQL backup:"
 echo "$LOCAL_SQL"
