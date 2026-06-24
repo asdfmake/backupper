@@ -20,17 +20,20 @@ echo "Starting backup for: $REMOTE"
 # 1. Remote Backup Actions
 ssh -i "$SSH_KEY" "$REMOTE" "
   set -euo pipefail
+  echo 'Starting remote dump...'
   
-  # Dump Global Roles (Users, Groups, Permissions)
-  docker exec $DB_CONTAINER pg_dumpall -U postgres --globals-only | gzip > /tmp/globals.sql.gz
+  # Dump Global Roles
+  docker exec -t $DB_CONTAINER pg_dumpall -U postgres --globals-only | gzip > /tmp/globals.sql.gz
+  echo 'Globals dumped.'
   
-  # Dump Full Database (All schemas including auth, storage, etc.)
-  # Using --schema='*' ensures all schemas are included
-  docker exec $DB_CONTAINER pg_dump -U postgres -d $DB_NAME --schema='*' | gzip > /tmp/full_db.sql.gz
-
-  # Archive Volumes (includes images, snippets, etc.)
+  # Dump Full Database
+  docker exec -t $DB_CONTAINER pg_dump -U postgres -d $DB_NAME --schema='*' | gzip > /tmp/full_db.sql.gz
+  echo 'Database dumped.'
+  
+  # Archive Volumes
   cd $APP_DIR
   tar -czf /tmp/volumes.tar.gz ./volumes
+  echo 'Volumes archived.'
 "
 
 # 2. Transfer Files
