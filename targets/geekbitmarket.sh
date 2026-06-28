@@ -43,6 +43,16 @@ scp -i "$SSH_KEY" "$REMOTE:/tmp/volumes.tar.gz" "$LOCAL_BACKUP_DIR/"
 scp -i "$SSH_KEY" "$REMOTE:$APP_DIR/.env" "$LOCAL_BACKUP_DIR/"
 scp -i "$SSH_KEY" "$REMOTE:$APP_DIR/docker-compose*.yml" "$LOCAL_BACKUP_DIR/"
 
+echo "Extracting backups locally..."
+
+# 3. Unzip the SQL dumps inline
+gunzip -f "$LOCAL_BACKUP_DIR/globals.sql.gz"
+gunzip -f "$LOCAL_BACKUP_DIR/full_db.sql.gz"
+
+# 4. Extract the volumes folder and clean up the archive file
+tar -xzf "$LOCAL_BACKUP_DIR/volumes.tar.gz" -C "$LOCAL_BACKUP_DIR/"
+rm "$LOCAL_BACKUP_DIR/volumes.tar.gz"
+
 # 3. Remote Cleanup
 ssh -i "$SSH_KEY" "$REMOTE" "rm -f /tmp/globals.sql.gz /tmp/full_db.sql.gz /tmp/volumes.tar.gz"
 
