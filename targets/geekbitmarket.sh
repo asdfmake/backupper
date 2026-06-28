@@ -23,16 +23,16 @@ ssh -i "$SSH_KEY" "$REMOTE" "
   echo 'Starting remote dump...'
   
   # Dump Global Roles
-  docker exec -t $DB_CONTAINER pg_dumpall -U postgres --globals-only | gzip > /tmp/globals.sql.gz
+  docker exec -i $DB_CONTAINER pg_dumpall -v -U postgres --globals-only | gzip > /tmp/globals.sql.gz
   echo 'Globals dumped.'
   
   # Dump Full Database
-  docker exec -t $DB_CONTAINER pg_dump -U postgres -d $DB_NAME --schema='*' | gzip > /tmp/full_db.sql.gz
+  docker exec -i $DB_CONTAINER pg_dump -v -U postgres --clean --if-exists postgres | gzip > /tmp/full_db.sql.gz
   echo 'Database dumped.'
   
   # Archive Volumes
   cd $APP_DIR
-  tar -czf /tmp/volumes.tar.gz ./volumes
+  tar --exclude='./volumes/db/data' -czf /tmp/volumes.tar.gz ./volumes
   echo 'Volumes archived.'
 "
 
